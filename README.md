@@ -19,7 +19,7 @@ This parser is designed for practical CSV work: correctness first, borrowed APIs
 
 ## Requirements
 
-- Zig `0.17.0`
+- Zig `0.17.1`
 
 ```sh
 zig version
