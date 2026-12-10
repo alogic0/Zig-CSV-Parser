@@ -1542,9 +1542,9 @@ pub fn decodeRow(comptime T: type, headers: HeaderIndex, row: Row) DecodeError!T
     if (type_info != .@"struct") return error.UnsupportedSchemaType;
 
     var out: T = undefined;
-    inline for (type_info.@"struct".fields) |field| {
-        const raw = try headers.field(row, field.name);
-        @field(out, field.name) = try decodeField(field.type, raw);
+    inline for (type_info.@"struct".field_names) |name| {
+        const raw = try headers.field(row, name);
+        @field(out, name) = try decodeField(@FieldType(T, name), raw);
     }
     return out;
 }
@@ -1554,9 +1554,9 @@ pub fn decodeBorrowedRow(comptime T: type, headers: BorrowedHeaderIndex, row: Bo
     if (type_info != .@"struct") return error.UnsupportedSchemaType;
 
     var out: T = undefined;
-    inline for (type_info.@"struct".fields) |field| {
-        const raw = try row.fieldByName(headers, field.name);
-        @field(out, field.name) = try decodeField(field.type, raw);
+    inline for (type_info.@"struct".field_names) |name| {
+        const raw = try row.fieldByName(headers, name);
+        @field(out, name) = try decodeField(@FieldType(T, name), raw);
     }
     return out;
 }
@@ -1606,7 +1606,7 @@ fn decodeField(comptime T: type, field: []const u8) DecodeError!T {
         .bool => try parseBoolField(field),
         .optional => |optional| if (field.len == 0) null else try decodeField(optional.child, field),
         .pointer => |pointer| blk: {
-            if (pointer.size == .slice and pointer.child == u8 and pointer.is_const) break :blk field;
+            if (pointer.size == .slice and pointer.child == u8 and pointer.attrs.@"const") break :blk field;
             return error.UnsupportedSchemaType;
         },
         else => error.UnsupportedSchemaType,
@@ -1665,7 +1665,7 @@ fn consumeRowEnding(input: []const u8, byte_index: usize) usize {
 }
 
 const structural_vector_lanes = 32;
-const StructuralMask = std.meta.Int(.unsigned, structural_vector_lanes);
+const StructuralMask = @Int(.unsigned, structural_vector_lanes);
 
 fn FastFieldCounter(comptime options: FastFieldOptions) type {
     return struct {

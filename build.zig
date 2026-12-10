@@ -4,10 +4,10 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const bench_optimize = b.option(
-        std.builtin.OptimizeMode,
+        std.builtin.Optimize,
         "bench-optimize",
         "Optimization mode for csv parser benchmarks",
-    ) orelse .ReleaseFast;
+    ) orelse .fast;
 
     const csv_parser = b.addModule("csv_parser", .{
         .root_source_file = b.path("csv_parser.zig"),
@@ -59,7 +59,7 @@ pub fn build(b: *std.Build) void {
     });
 
     const bench_run = b.addRunArtifact(bench_exe);
-    if (b.args) |args| bench_run.addArgs(args);
+    bench_run.addPassthruArgs();
 
     const bench_step = b.step("bench", "Run csv parser benchmarks");
     bench_step.dependOn(&bench_run.step);

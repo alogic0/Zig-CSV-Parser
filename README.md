@@ -1,6 +1,6 @@
 # Zig CSV Parser
 
-A strict, zero-copy-capable CSV parser for Zig 0.16.
+A strict, zero-copy-capable CSV parser for Zig 0.17.
 
 This parser is designed for practical CSV work: correctness first, borrowed APIs where they matter, and fast paths for common strict CSV input. It supports owning parses, borrowed tables, streaming callbacks, mmap input, header lookup, schema decoding, CSV writing, and csv-race-style field counting.
 
@@ -19,7 +19,7 @@ This parser is designed for practical CSV work: correctness first, borrowed APIs
 
 ## Requirements
 
-- Zig `0.16.0`
+- Zig `0.17.0`
 
 ```sh
 zig version
@@ -172,7 +172,7 @@ Strict mode rejects malformed quote usage. Use `.tolerant = true` only for messy
 ```sh
 zig fmt --check csv_parser.zig bench.zig build.zig examples/basic.zig examples/streaming.zig
 zig build test
-zig test -O ReleaseFast csv_parser.zig
+zig test -O fast csv_parser.zig
 zig build
 zig build examples
 ```
@@ -250,7 +250,7 @@ Before publishing a tag:
 ```sh
 zig fmt --check csv_parser.zig bench.zig build.zig examples/basic.zig examples/streaming.zig
 zig build test
-zig test -O ReleaseFast csv_parser.zig
+zig test -O fast csv_parser.zig
 zig build
 zig build examples
 ```
